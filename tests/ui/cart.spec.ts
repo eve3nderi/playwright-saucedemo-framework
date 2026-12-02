@@ -193,10 +193,12 @@ test.describe('Cart', () => {
     await inventory.addToCartByName(PRODUCTS.backpack.name)
     await inventory.addToCartByName(PRODUCTS.bikeLight.name)
     await cart.goto()
-    const quantities = cart.page.getByTestId('item-quantity')
-    await expect(quantities).toHaveCount(2)
-    await expect(quantities.nth(0)).toHaveText('1')
-    await expect(quantities.nth(1)).toHaveText('1')
+    await cart.expectItemCount(2)
+
+    for (const product of [PRODUCTS.backpack, PRODUCTS.bikeLight]) {
+      const row = cart.items.filter({ hasText: product.name })
+      await expect(row.getByTestId('item-quantity')).toHaveText('1')
+    }
   })
 
   // 21
