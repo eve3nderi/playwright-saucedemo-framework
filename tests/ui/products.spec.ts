@@ -4,6 +4,7 @@ import { LoginPage } from '../../page-objects/LoginPage'
 import { InventoryPage } from '../../page-objects/InventoryPage'
 import { ProductDetailPage } from '../../page-objects/ProductDetailPage'
 import { USERS, PASSWORD } from '../../data/users'
+import { PRODUCTS } from '../../data/products'
 
 test.describe('Products', () => {
   let inventory: InventoryPage
@@ -86,29 +87,29 @@ test.describe('Products', () => {
 
   // 10
   test('add Sauce Labs Backpack updates cart badge to 1', async () => {
-    await inventory.addToCartByName('Sauce Labs Backpack')
+    await inventory.addToCartByName(PRODUCTS.backpack.name)
     await inventory.expectCartCount(1)
   })
 
   // 11
   test('add two products updates cart badge to 2', async () => {
-    await inventory.addToCartByName('Sauce Labs Backpack')
-    await inventory.addToCartByName('Sauce Labs Bike Light')
+    await inventory.addToCartByName(PRODUCTS.backpack.name)
+    await inventory.addToCartByName(PRODUCTS.bikeLight.name)
     await inventory.expectCartCount(2)
   })
 
   // 12
   test('add then the button becomes Remove', async () => {
-    await inventory.addToCartByName('Sauce Labs Backpack')
-    const item = inventory.items.filter({ hasText: 'Sauce Labs Backpack' })
+    await inventory.addToCartByName(PRODUCTS.backpack.name)
+    const item = inventory.items.filter({ hasText: PRODUCTS.backpack.name })
     await expect(item.getByRole('button', { name: /remove/i })).toBeVisible()
   })
 
   // 13
   test('remove a product updates the badge back to empty', async () => {
-    await inventory.addToCartByName('Sauce Labs Backpack')
+    await inventory.addToCartByName(PRODUCTS.backpack.name)
     await inventory.expectCartCount(1)
-    await inventory.removeFromCartByName('Sauce Labs Backpack')
+    await inventory.removeFromCartByName(PRODUCTS.backpack.name)
     await inventory.expectCartCount(0)
   })
 
@@ -129,20 +130,20 @@ test.describe('Products', () => {
 
   // 16
   test('open a product opens its detail page', async ({ page }) => {
-    await inventory.openProductByName('Sauce Labs Backpack')
+    await inventory.openProductByName(PRODUCTS.backpack.name)
     await expect(page).toHaveURL(/inventory-item\.html/)
   })
 
   // 17
   test('product detail shows the correct name', async () => {
-    await inventory.openProductByName('Sauce Labs Backpack')
+    await inventory.openProductByName(PRODUCTS.backpack.name)
     const detail = new ProductDetailPage(inventory.page)
-    await detail.expectName('Sauce Labs Backpack')
+    await detail.expectName(PRODUCTS.backpack.name)
   })
 
   // 18
   test('product detail shows a price', async () => {
-    await inventory.openProductByName('Sauce Labs Backpack')
+    await inventory.openProductByName(PRODUCTS.backpack.name)
     const detail = new ProductDetailPage(inventory.page)
     await expect(detail.price).toBeVisible()
     await expect(detail.price).toHaveText(/\$\d+\.\d{2}/)
@@ -150,7 +151,7 @@ test.describe('Products', () => {
 
   // 19
   test('back button returns to the inventory page', async ({ page }) => {
-    await inventory.openProductByName('Sauce Labs Backpack')
+    await inventory.openProductByName(PRODUCTS.backpack.name)
     const detail = new ProductDetailPage(page)
     await detail.goBack()
     await expect(page).toHaveURL(/inventory\.html/)
@@ -159,7 +160,7 @@ test.describe('Products', () => {
 
   // 20
   test('add to cart from the detail page updates the badge', async ({ page }) => {
-    await inventory.openProductByName('Sauce Labs Backpack')
+    await inventory.openProductByName(PRODUCTS.backpack.name)
     const detail = new ProductDetailPage(page)
     await detail.addToCart()
     await expect(inventory.cartBadge).toHaveText('1')
@@ -167,9 +168,9 @@ test.describe('Products', () => {
 
   // 21
   test('cart badge persists from inventory to detail page', async ({ page }) => {
-    await inventory.addToCartByName('Sauce Labs Backpack')
+    await inventory.addToCartByName(PRODUCTS.backpack.name)
     await inventory.expectCartCount(1)
-    await inventory.openProductByName('Sauce Labs Backpack')
+    await inventory.openProductByName(PRODUCTS.backpack.name)
     await expect(page).toHaveURL(/inventory-item\.html/)
     await expect(inventory.cartBadge).toHaveText('1')
   })
@@ -185,7 +186,7 @@ test.describe('Products', () => {
 
   // 23
   test('reset app state clears the cart badge after adding an item', async () => {
-    await inventory.addToCartByName('Sauce Labs Backpack')
+    await inventory.addToCartByName(PRODUCTS.backpack.name)
     await inventory.expectCartCount(1)
     await inventory.resetAppState()
     await inventory.expectCartCount(0)
